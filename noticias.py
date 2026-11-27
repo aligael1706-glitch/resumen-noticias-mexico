@@ -39,6 +39,9 @@ def normalizar(texto):
 def buscar_estado(pedido, estados):
     """Busca un estado por nombre, con o sin acentos, o por coincidencia parcial."""
     pedido_norm = normalizar(pedido)
+    # Alias: "Estado de México" es el nombre oficial del estado "México".
+    if pedido_norm == "estado de mexico":
+        return "México"
     for estado in estados:
         if normalizar(estado) == pedido_norm:
             return estado
@@ -56,7 +59,10 @@ def limpiar_texto(texto):
 
 def buscar_noticias(estado, cantidad=5):
     """Busca noticias recientes del estado en Google News RSS."""
-    consulta = urllib.parse.quote(f"{estado} México noticias")
+    # "México" es el estado, no el país: buscar "Estado de México" evita
+    # que Google News devuelva noticias nacionales.
+    termino = "Estado de México" if estado == "México" else estado
+    consulta = urllib.parse.quote(f"{termino} México noticias")
     url = (
         "https://news.google.com/rss/search"
         f"?q={consulta}&hl=es-419&gl=MX&ceid=MX:es-419"
